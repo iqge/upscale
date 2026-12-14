@@ -1,0 +1,23 @@
+.gitignore
+  s_347205bd29115e::t_a4dea0b97b8a14 1
+README.md
+  s_347205bd29115e::t_d472781a5fa4e6 1-120
+upscale.sh
+  s_347205bd29115e::t_974ff811cec1f1 1-321
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "359a8ec10589c0caac504d941bdc19053bf85e73",
+  "prompts": {},
+  "sessions": {
+    "s_347205bd29115e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_347205bd29115e",
+        "model": "unknown"
+      },
+      "human_author": "ishan123456789 <ishumahajan94@gmail.com>"
+    }
+  }
+}
