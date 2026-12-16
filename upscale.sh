@@ -20,7 +20,8 @@ Usage: upscale.sh [options] <input> [output]
 Upscale an image with Real-ESRGAN, optionally write jpg/png copies and compress.
 
 Output
-  [output]            Output path. Omitted -> "<input name>_upscale.<ext>" next to the input.
+  [output]            Output path. Omitted -> "<input name>_upscale.png" AND ".jpg" next to the input.
+                      Given with an extension -> only that format (unless -jpg/-png/-webp are passed).
   -jpg, --jpg         Also/only write a .jpg   (output stem is reused)
   -png, --png         Also/only write a .png
   -webp, --webp       Also/only write a .webp
@@ -48,8 +49,8 @@ Other
 Env: REALESRGAN_DIR (folder containing the binary + models/), REALESRGAN_BIN.
 
 Examples
-  upscale.sh photo.jpg                       # -> photo_upscale.jpg
-  upscale.sh "my holiday pic.png" -jpg -png  # -> my holiday pic_upscale.jpg + .png
+  upscale.sh photo.jpg                       # -> photo_upscale.png + photo_upscale.jpg
+  upscale.sh "my holiday pic.png" -jpg       # -> only my holiday pic_upscale.jpg
   upscale.sh in.png out.png -c -q 70         # compressed 4x
   upscale.sh photo.jpg --fast                # quick/light preview
   upscale.sh big.jpg --compress-only -jpg -q 60
@@ -169,6 +170,7 @@ case "$in_base" in
   *)   in_name="$in_base"; in_ext="png" ;;
 esac
 
+explicit_output=0; [ -n "$output" ] && explicit_output=1
 if [ -z "$output" ]; then
   suffix="_upscale"; [ $compress_only = 1 ] && suffix="_compressed"
   out_stem="$in_dir/${in_name}${suffix}"
@@ -187,11 +189,13 @@ if [ $((want_jpg + want_png + want_webp)) -gt 0 ]; then
   [ $want_jpg  = 1 ] && formats+=(jpg)
   [ $want_png  = 1 ] && formats+=(png)
   [ $want_webp = 1 ] && formats+=(webp)
-else
+elif [ "$explicit_output" = 1 ]; then
   case "$out_ext" in
     jpg|png|webp) formats+=("$out_ext") ;;
     *) formats+=(png) ;;
   esac
+else
+  formats+=(png jpg)   # default: both
 fi
 
 for f in "${formats[@]}"; do
@@ -251,7 +255,11 @@ if [ $compress_only = 0 ]; then
   cmd=("$bin" -i "$work_in" -o "$up" -s "$run_scale" -n "$model" -m "$models" -t "$tile" -j "$jobs")
   [ $do_nice = 1 ] && cmd=(nice -n 10 "${cmd[@]}")
   echo "Upscaling ${scale}x ($model) ..."
-  "${cmd[@]}" >"$work/log.txt" 2>&1 || { tail -n 5 "$work/log.txt" >&2; die "realesrgan failed"; }
+  t0=$(date +%s)
+  "${cmd[@]}" 2>&1 | tr '\r' '\n' | tee "$work/log.txt" | awk '/%$/ { printf "\r  progress: %s ", $0; fflush() } END { printf "\r%30s\r", "" }' >&2
+  rc=${PIPESTATUS[0]}
+  [ "$rc" = 0 ] || { tail -n 5 "$work/log.txt" >&2; die "realesrgan failed"; }
+  echo "  upscaled in $(( $(date +%s) - t0 ))s"
   [ -s "$up" ] || { tail -n 5 "$work/log.txt" >&2; die "realesrgan produced no output"; }
   [ -n "$post_resize" ] && { "$IM" "$up" -resize "$post_resize" "$work/up_resized.png" && up="$work/up_resized.png"; }
   src="$up"

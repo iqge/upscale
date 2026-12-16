@@ -4,8 +4,9 @@ A single-file, portable shell script that upscales images with [Real-ESRGAN](htt
 
 - **Quality by default** — uses the `realesrgan-x4plus` photo model, tiled and single-threaded at low priority so it doesn't hog your machine.
 - **Handles spaces** in file names, quoted or not.
-- **Smart output naming** — no output given → `<name>_upscale.<ext>` next to the input.
-- **Multiple formats in one run** — `-jpg -png -webp`.
+- **Both PNG and JPG by default** — no output given → `<name>_upscale.png` and `<name>_upscale.jpg` next to the input.
+- **Pick formats** — `-jpg`, `-png`, `-webp`, alone or combined.
+- **Live progress** and elapsed time while upscaling.
 - **Compression** — `-c` / `-q N`, or `--compress-only` without upscaling.
 - **Portable** — one bash file; `--install` fetches the binary and models.
 
@@ -62,8 +63,8 @@ upscale [options] <input> [output]
 ```
 
 ```bash
-upscale photo.jpg                              # -> photo_upscale.jpg (4x)
-upscale "my holiday pic.png" -jpg -png         # -> my holiday pic_upscale.jpg + .png
+upscale photo.jpg                              # -> photo_upscale.png + photo_upscale.jpg (4x)
+upscale "my holiday pic.png" -jpg              # -> only my holiday pic_upscale.jpg
 upscale photo.jpg -jpg -c -q 75                # upscale, then compress to JPG q75
 upscale in.png out.png -s 2                    # 2x, explicit output
 upscale big.jpg --compress-only -jpg -q 60     # compress only, no upscaling
@@ -74,8 +75,8 @@ upscale photo.jpg --fast                       # quick, light preview
 
 | Option | Description |
 |---|---|
-| `[output]` | Output path. Omitted → `<input name>_upscale.<ext>` beside the input |
-| `-jpg`, `-png`, `-webp` (also `--jpg` etc.) | Write these formats; combine freely. Without a flag, the output's extension decides |
+| `[output]` | Output path. Omitted → `<input name>_upscale.png` **and** `.jpg` beside the input. With an extension → only that format |
+| `-jpg`, `-png`, `-webp` (also `--jpg` etc.) | Write only these formats; combine freely. Overrides the default and the output's extension |
 | `-s`, `--scale N` | `2`, `3` or `4` (default `4`) |
 | `--hq` | Photo model `realesrgan-x4plus` (**default**) |
 | `--anime` | Anime-art model `realesrgan-x4plus-anime` |
@@ -100,6 +101,7 @@ The binary is also found next to the script (`./realesrgan/`) or on `PATH`.
 
 ## Notes
 
+- **PNG files are large** (a 1254px image upscaled 4x gives a ~50 MB PNG). Use `-jpg -c`, `-webp -c`, or `-c` for smaller files.
 - **Upscale first, compress last.** Use `-c` on the final deliverable; compressing and re-upscaling adds artifacts.
 - `--hq`/`--anime` only ship a 4x model. For `-s 2`/`-s 3` the script upscales 4x and downsizes with ImageMagick.
 - The script never overwrites the input file and exits with an error if the output path equals it.
