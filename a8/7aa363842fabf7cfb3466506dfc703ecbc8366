@@ -1,0 +1,21 @@
+README.md
+  s_61f5233b9639a4::t_79ace84f955fe3 7-9,66-67,78-79,104
+upscale.sh
+  s_61f5233b9639a4::t_d8ebe7e91fe51d 23-24,52-53,173,192,197-198,258-262
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "a87aa363842fabf7cfb3466506dfc703ecbc8366",
+  "prompts": {},
+  "sessions": {
+    "s_61f5233b9639a4": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5cc4b087-6df2-435a-9db8-b510df5f7e6a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "ishan123456789 <ishumahajan94@gmail.com>"
+    }
+  }
+}
